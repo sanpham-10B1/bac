@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Pink Purple Typing</title>
+
+<style>
+body {
+    background-color: white;
+    font-family: monospace;
+    font-size: 28px;
+    padding: 40px;
+}
+
+.text {
+    white-space: pre-line;
+    margin-bottom: 30px;
+    font-weight: bold;
+}
+
+/* ✅ chữ hồng ↔ tím */
+.rainbow {
+    background: linear-gradient(90deg, #ff4da6, #a64dff);
+    background-size: 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: pinkpurple 10s linear infinite;
+}
+
+/* ✅ emoji giữ màu */
+.emoji {
+    -webkit-text-fill-color: initial !important;
+    background: none !important;
+    animation: none !important;
+}
+
+/* animation mới */
+@keyframes pinkpurple {
+    0% { background-position: 0% }
+    100% { background-position: 100% }
+}
+</style>
+</head>
+
+<body>
+
+<div id="text1" class="text"></div>
+<div id="text2" class="text"></div>
+
+<script>
+const sets = [
+    [
+        "Hi, My name is Bùi Văn Hiếu",
+        "Acount facebook: Airi_Yukishiro",
+        "Acount tiktok: Chấn bé đù🥰🤭 (id:@buihieu.210)"
+    ],
+    [
+        "My school is Yên Định II High School",
+        "Học lớp 10B1, khóa 2025 - 2028"
+    ],
+    [
+        "Bạn cùng bàn: Đặng Ngọc Mai💖, Nguyễn Tâm An🐮, Lưu Thanh Sơn😎",
+        "Giáo Viên Chủ Nhiệm: ❤️‍🔥Lưu Thị Hân💞"
+    ]
+];
+
+let currentSet = 0;
+
+// giữ emoji, chữ thường đổi màu
+function formatText(text) {
+    let result = "";
+    for (let char of text) {
+        if (/\p{Extended_Pictographic}/u.test(char)) {
+            result += `<span class="emoji">${char}</span>`;
+        } else {
+            result += `<span class="rainbow">${char}</span>`;
+        }
+    }
+    return result;
+}
+
+function splitLines(lines) {
+    let half = Math.ceil(lines.length / 2);
+    return [lines.slice(0, half), lines.slice(half)];
+}
+
+function typingEffect(elementId, lines, speed, callback) {
+    let i = 0, j = 0, current = "";
+
+    function type() {
+        if (i < lines.length) {
+            if (j < lines[i].length) {
+                current += lines[i][j];
+                document.getElementById(elementId).innerHTML = formatText(current);
+                j++;
+                setTimeout(type, speed);
+            } else {
+                current += "\n";
+                i++; j = 0;
+                setTimeout(type, 200);
+            }
+        } else callback();
+    }
+
+    type();
+}
+
+function runSet() {
+    let [l1, l2] = splitLines(sets[currentSet]);
+
+    let d1 = false, d2 = false;
+
+    typingEffect("text1", l1, 40, () => {
+        d1 = true; if (d1 && d2) next();
+    });
+
+    typingEffect("text2", l2, 60, () => {
+        d2 = true; if (d1 && d2) next();
+    });
+}
+
+function next() {
+    currentSet = (currentSet + 1) % sets.length;
+
+    setTimeout(() => {
+        text1.innerHTML = "";
+        text2.innerHTML = "";
+        runSet();
+    }, 800);
+}
+
+runSet();
+</script>
+
+</body>
+</html>
